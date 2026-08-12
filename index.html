@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090909">
+<title>Lea</title>
+<style>
+:root{
+  --bg:#0a0a0a;
+  --paper:#f1eee7;
+  --ink:#111;
+  --red:#e23b2f;
+  --muted:#a6a098;
+  --yellow:#f2db4b;
+}
+*{box-sizing:border-box}
+html,body{min-height:100%;margin:0}
+body{
+  font-family:Arial,Helvetica,sans-serif;
+  color:var(--paper);
+  background:
+    radial-gradient(circle at 18% 22%,rgba(226,59,47,.08),transparent 28%),
+    radial-gradient(circle at 82% 75%,rgba(255,255,255,.035),transparent 25%),
+    #090909;
+  padding:22px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  overflow-x:hidden;
+}
+body:before{
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  opacity:.18;
+  background-image:
+    repeating-linear-gradient(0deg,rgba(255,255,255,.02) 0 1px,transparent 1px 5px),
+    repeating-linear-gradient(90deg,rgba(255,255,255,.01) 0 1px,transparent 1px 7px);
+  mix-blend-mode:screen;
+}
+.wrap{
+  width:min(820px,100%);
+  position:relative;
+}
+.topbar{
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  align-items:center;
+  margin-bottom:10px;
+  font-family:"Courier New",monospace;
+  font-size:.72rem;
+  letter-spacing:.07em;
+  text-transform:uppercase;
+  color:#bdb6ad;
+}
+.status{
+  display:flex;
+  gap:8px;
+  align-items:center;
+}
+.dot{
+  width:8px;
+  height:8px;
+  border-radius:0;
+  background:var(--red);
+  transform:rotate(45deg);
+}
+.card{
+  position:relative;
+  background:#111;
+  border:2px solid #ece7de;
+  border-radius:2px;
+  box-shadow:
+    9px 9px 0 var(--red),
+    -5px -5px 0 rgba(255,255,255,.08);
+  overflow:visible;
+}
+.card:before{
+  content:"";
+  position:absolute;
+  width:120px;
+  height:28px;
+  background:#d8c89b;
+  opacity:.82;
+  top:-16px;
+  left:50%;
+  transform:translateX(-50%) rotate(-2deg);
+  z-index:4;
+}
+.card:after{
+  content:"";
+  position:absolute;
+  right:-14px;
+  top:40px;
+  width:40px;
+  height:105px;
+  background:var(--red);
+  transform:rotate(3deg);
+  z-index:-1;
+}
+.stripe{
+  height:12px;
+  margin:0;
+  background:
+    linear-gradient(90deg,
+      var(--red) 0 18%,
+      #f0ede6 18% 31%,
+      #111 31% 47%,
+      var(--red) 47% 66%,
+      #f0ede6 66% 78%,
+      #111 78% 100%);
+  border-bottom:2px solid #ece7de;
+}
+.content{
+  position:relative;
+  padding:clamp(26px,5vw,52px);
+}
+.content:before{
+  content:"///";
+  position:absolute;
+  top:18px;
+  right:24px;
+  color:var(--red);
+  font-weight:900;
+  font-size:1.2rem;
+  letter-spacing:.08em;
+  transform:rotate(4deg);
+}
+.tag{
+  display:inline-block;
+  font-family:"Courier New",monospace;
+  font-size:.72rem;
+  font-weight:900;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:#111;
+  background:var(--yellow);
+  padding:6px 10px 5px;
+  margin-bottom:18px;
+  transform:rotate(-1.5deg);
+  border:1px solid #111;
+  box-shadow:3px 3px 0 var(--red);
+}
+h1{
+  margin:0 0 20px;
+  max-width:720px;
+  font-family:Impact,Haettenschweiler,"Arial Narrow Bold",sans-serif;
+  font-size:clamp(2.6rem,9vw,6.3rem);
+  line-height:.84;
+  letter-spacing:-.035em;
+  text-transform:uppercase;
+  font-weight:900;
+  color:#f4f0e8;
+  text-shadow:3px 3px 0 rgba(226,59,47,.85);
+}
+p{
+  margin:0;
+  max-width:700px;
+  font-size:clamp(1.05rem,2.4vw,1.24rem);
+  line-height:1.57;
+  color:#eee9e1;
+}
+.note{
+  margin-top:16px;
+  color:#bcb4aa;
+  font-size:.92rem;
+  line-height:1.5;
+  max-width:680px;
+  padding-left:12px;
+  border-left:3px solid var(--red);
+}
+.reply{
+  display:none;
+  margin-top:20px;
+  padding:14px 16px;
+  background:#ece7de;
+  color:#111;
+  border:2px solid #111;
+  box-shadow:4px 4px 0 var(--red);
+  font-family:"Courier New",monospace;
+  font-weight:700;
+  line-height:1.45;
+  font-size:.93rem;
+  transform:rotate(-.35deg);
+}
+.choices{
+  display:grid;
+  gap:12px;
+  margin-top:30px;
+}
+button{
+  position:relative;
+  width:100%;
+  border:2px solid #ece7de;
+  border-radius:0;
+  background:#151515;
+  color:#f4f0e8;
+  padding:15px 17px;
+  font:inherit;
+  font-weight:900;
+  cursor:pointer;
+  text-align:left;
+  text-transform:none;
+  box-shadow:4px 4px 0 #333;
+  transition:.12s ease;
+}
+button:nth-child(even){
+  transform:rotate(.35deg);
+}
+button:nth-child(odd){
+  transform:rotate(-.25deg);
+}
+button:hover{
+  transform:translate(-2px,-2px) rotate(0deg);
+  box-shadow:7px 7px 0 var(--red);
+  background:#1d1d1d;
+}
+button:first-child{
+  background:var(--red);
+  color:white;
+  border-color:#f4f0e8;
+  box-shadow:4px 4px 0 #f4f0e8;
+}
+button:first-child:hover{
+  background:#ef4438;
+  box-shadow:7px 7px 0 #f4f0e8;
+}
+button:disabled{
+  opacity:.45;
+  cursor:default;
+  transform:none;
+  box-shadow:none;
+}
+.bottom{
+  border-top:2px solid #ece7de;
+  padding:12px 14px;
+  display:flex;
+  gap:14px;
+  align-items:center;
+  background:#0b0b0b;
+  font-family:"Courier New",monospace;
+  font-size:.7rem;
+  color:#bcb4aa;
+}
+.progress{
+  flex:1;
+  height:7px;
+  background:#222;
+  border:1px solid #444;
+  overflow:hidden;
+}
+.progress div{
+  height:100%;
+  width:8%;
+  background:linear-gradient(
+    90deg,
+    #ff3b30 0%,
+    #ff9500 16%,
+    #ffcc00 32%,
+    #34c759 48%,
+    #32ade6 64%,
+    #5856d6 80%,
+    #af52de 100%
+  );
+  transition:width .35s ease;
+}
+.fade{animation:fade .22s ease}
+@keyframes fade{
+  from{opacity:.2;transform:translateY(4px) rotate(.15deg)}
+  to{opacity:1;transform:none}
+}
+@media(max-width:560px){
+  body{padding:14px}
+  .content{padding:28px 20px 30px}
+  h1{font-size:clamp(2.5rem,15vw,4.4rem)}
+  .topbar{font-size:.63rem}
+  .card{box-shadow:6px 6px 0 var(--red)}
+  .card:before{width:90px;height:23px;top:-13px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="status"><span class="dot"></span><span>Nachricht für Lea</span></div>
+    <span id="round">01 / ??</span>
+  </div>
+
+  <main class="card" id="card">
+    <div class="stripe"></div>
+    <div class="content">
+      <div class="tag" id="tag">Start</div>
+      <h1 id="title">Hey Lea.</h1>
+      <p id="text"></p>
+      <div class="note" id="note"></div>
+      <div class="reply" id="reply"></div>
+      <div class="choices" id="choices"></div>
+    </div>
+    <div class="bottom">
+      <span>STATUS</span>
+      <div class="progress"><div id="bar"></div></div>
+      <span id="percent">08%</span>
+    </div>
+  </main>
+</div>
+
+<script>
+const nodes={
+start:{
+ tag:"Start",
+ title:"Hey Lea.",
+ text:"Ich wollte dir einfach irgendwas schicken, das ein bisschen mehr ist als nur eine normale Nachricht. Nichts Großes. Kein Motivationsding. Einfach etwas für dich.",
+ note:"Du musst hier nichts richtig machen. Klick einfach das an, was gerade am ehesten passt.",
+ choices:[
+  ["Ich fühl mich gerade ziemlich allein.","Okay. Dann bleiben wir genau da kurz.","alone"],
+  ["Ich brauch eher Ablenkung.","Sehr vernünftig. Dann machen wir kurz Quatsch.","escape"],
+  ["Keine Ahnung ehrlich gesagt.","Fair. Dann musst du es auch nicht wissen.","nothing"]
+ ]},
+
+alone:{
+ tag:"Direkt",
+ title:"Du fehlst, wenn du weg bist.",
+ text:"Ich weiß, dass du dich manchmal zurückziehst, wenn es dir nicht gut geht. Und ich verstehe das auch. Aber ich will trotzdem, dass du weißt: Du bist nicht egal, wenn du dich gerade nicht meldest. Du fehlst dann einfach.",
+ note:"Und nicht so auf dramatisch. Sondern wirklich ganz normal: Mir fehlt dann meine beste Freundin.",
+ choices:[
+  ["Ich kann das gerade nicht so richtig glauben.","Musst du auch nicht sofort. Ich sag es dir trotzdem.","light"],
+  ["Okay. Das kommt gerade an.","Gut. Mehr wollte ich an der Stelle gar nicht.","important"]
+ ]},
+
+escape:{
+ tag:"Ablenkung",
+ title:"Wähle dein Team.",
+ text:"Angenommen, der Tag ist komplett unnötig kompliziert. Wer übernimmt?",
+ choices:[
+  ["Captain Rex.","Solide. Kompetent. Loyal. Keine schlechte Wahl.","clone"],
+  ["KUMMER auf Kopfhörer.","Auch stark. Manchmal muss ein Album einfach übernehmen.","music"],
+  ["Olivia Rodrigo und komplett unnötig dramatisch sein.","Ganz ehrlich: manchmal ist das exakt die richtige Reaktion.","olivia"]
+ ]},
+
+nothing:{
+ tag:"Kein Plan",
+ title:"Dann halt ohne Plan.",
+ text:"Du musst gerade nicht wissen, was los ist oder was du brauchst. Such einfach irgendwas aus.",
+ choices:[
+  ["Sag mir was Nettes, aber bitte ohne Kitsch.","Abgemacht.","important"],
+  ["Mach was Nerdiges.","Sehr gern.","clone"],
+  ["Sag einfach, dass du da bist.","Bin ich.","there"]
+ ]},
+
+light:{
+ tag:"Ganz ehrlich",
+ title:"Du machst was mit Menschen.",
+ text:"Du hast so eine Art, bei Leuten etwas auszulösen. Du bringst Menschen zum Lachen, du begeisterst sie, du gibst ihnen Energie. Und ja, manchmal machst du Dinge heller, ohne es selbst zu merken.",
+ note:"Das klingt vielleicht groß. Ist aber eigentlich nur meine ehrliche Beobachtung.",
+ choices:[
+  ["Und wenn ich gerade gar nichts davon bin?","Dann ist das trotzdem alles nicht weg.","important"],
+  ["Okay, ein bisschen glaub ich dir.","Nehme ich.","bestfriend"]
+ ]},
+
+important:{
+ tag:"Wichtig",
+ title:"Du musst nichts leisten.",
+ text:"Du musst nicht lustig sein. Nicht gut drauf. Nicht für alle da. Nicht produktiv. Du musst mir auch nichts beweisen. Ich mag dich nicht wegen irgendeiner Funktion, die du für andere erfüllst.",
+ note:"Ich hab dich lieb, weil du du bist. Das ist eigentlich schon der ganze Punkt.",
+ choices:[
+  ["Das war gut formuliert.","Danke, ich hab mir Mühe gegeben.","bestfriend"],
+  ["Noch eins.","Okay.","there"]
+ ]},
+
+there:{
+ tag:"Kurz gesagt",
+ title:"Ich bin da.",
+ text:"Auch wenn du gerade still bist. Auch wenn du dich zurückziehst. Auch wenn du nicht weißt, was du sagen sollst. Du musst dich bei mir nicht erst wieder melden, wenn es dir besser geht.",
+ choices:[
+  ["Bleib kurz noch hier.","Mach ich.","bestfriend"],
+  ["Jetzt wieder Ablenkung.","Kein Problem.","escape"]
+ ]},
+
+clone:{
+ tag:"Clone Wars",
+ title:"Keine Einheit bleibt zurück.",
+ text:"Das ist jetzt wahrscheinlich die nerdigste Art, das zu sagen: Aber wenn wir schon bei Clone Wars sind, dann gilt halt auch hier das Prinzip, dass niemand einfach hinten runterfällt.",
+ note:"Du bist Teil der Crew. Auch an beschissenen Tagen.",
+ choices:[
+  ["Okay, das war tatsächlich gut.","Wusste ich doch.","bestfriend"],
+  ["Mehr Star Wars.","Nur minimal mehr.","galaxy"]
+ ]},
+
+galaxy:{
+ tag:"Galaxis",
+ title:"Kurze Durchsage.",
+ text:"In einer Galaxis voller völlig unnötiger Konflikte, schlechter Entscheidungen und Leuten mit Capes wäre eins trotzdem ziemlich klar: Die wichtigen Leute lässt man nicht einfach verschwinden.",
+ note:"Du bist für mich einer von diesen wichtigen Leuten.",
+ choices:[
+  ["Das reicht an Star Wars.","Akzeptiert.","bestfriend"],
+  ["War okay.","Das nehme ich als großes Lob.","bestfriend"]
+ ]},
+
+music:{
+ tag:"Soundtrack",
+ title:"Manchmal reicht ein Album.",
+ text:"KUMMER ist für mich so ein gutes Beispiel dafür, dass Sachen nicht immer sauber oder positiv klingen müssen, um trotzdem zu helfen. Manchmal ist es einfach gut, wenn jemand das Chaos im Kopf ein bisschen mit ausspricht.",
+ note:"Und wenn heute nur Musik geht, dann ist das auch okay.",
+ choices:[
+  ["Weiter.","Weiter.","bestfriend"],
+  ["Noch kurz Musik.","Machen wir.","olivia"]
+ ]},
+
+olivia:{
+ tag:"Pop-Drama",
+ title:"Gefühle dürfen nerven.",
+ text:"Du musst deine Gefühle nicht hübsch sortieren, damit sie okay sind. Du darfst traurig sein, genervt, leer, wütend oder alles gleichzeitig.",
+ note:"Und du darfst trotzdem mit mir reden, auch wenn du gar nicht genau erklären kannst, warum.",
+ choices:[
+  ["Okay.","Okay.","bestfriend"],
+  ["Das passt gerade ziemlich gut.","Dann lass es kurz so stehen.","there"]
+ ]},
+
+bestfriend:{
+ tag:"Der eigentliche Punkt",
+ title:"Du bist meine beste Freundin.",
+ text:"Und das meine ich nicht nur an den Tagen, an denen alles leicht ist. Ich hab dich auch lieb, wenn du traurig bist, wenn du dich einigelst, wenn du gerade keinen Bock auf Menschen hast oder selbst nicht weißt, was mit dir los ist.",
+ note:"Du musst dich bei mir nicht erst wieder in eine bessere Version von dir verwandeln.",
+ choices:[
+  ["Das musste ich hören.","Dann hat das hier seinen Zweck erfüllt.","final"],
+  ["Sag noch was.","Okay, eine Sache noch.","final2"]
+ ]},
+
+final2:{
+ tag:"Noch eine Sache",
+ title:"Du bist nicht ersetzbar.",
+ text:"Mein Leben wäre ohne dich einfach ärmer. Nicht dramatisch formuliert, sondern ganz praktisch: weniger lustig, weniger vertraut, weniger du. Und ich glaube ziemlich sicher, dass ich nicht der einzige Mensch bin, bei dem das so ist.",
+ choices:[
+  ["Okay. Ende jetzt.","Okay okay.","final"]
+ ]},
+
+final:{
+ tag:"Für heute",
+ title:"Mehr musst du gerade nicht.",
+ text:"Du musst heute nicht dein Leben sortieren. Vielleicht reicht Essen, Trinken, Musik, Schlaf, eine Nachricht oder einfach nur irgendwie durch den Tag kommen.",
+ note:"Und falls dein Kopf dir was anderes erzählt: Du gehörst dazu. Du bist wichtig. Ich hab dich lieb. Und ich bin wirklich froh, dass du da bist.",
+ choices:[
+  ["Nochmal von vorne.","Klar.","start"],
+  ["Ich nehm das so mit.","Gut.","end"]
+ ]},
+
+end:{
+ tag:"Ende",
+ title:"Das war's.",
+ text:"Kein schlauer letzter Satz. Nur: Hab dich lieb, Lea. Und du kannst dich immer melden. Auch ohne Erklärung.",
+ note:"Wirklich.",
+ choices:[
+  ["Okay, doch nochmal.","Natürlich.","start"]
+ ]}
+};
+
+let seen=0;
+
+function render(id){
+ const n=nodes[id];
+ const card=document.getElementById("card");
+ card.classList.remove("fade"); void card.offsetWidth; card.classList.add("fade");
+
+ document.getElementById("tag").textContent=n.tag||"";
+ document.getElementById("title").textContent=n.title||"";
+ document.getElementById("text").textContent=n.text||"";
+ document.getElementById("note").textContent=n.note||"";
+
+ const reply=document.getElementById("reply");
+ reply.style.display="none";
+ reply.textContent="";
+
+ const choices=document.getElementById("choices");
+ choices.innerHTML="";
+
+ (n.choices||[]).forEach(c=>{
+   const b=document.createElement("button");
+   b.textContent=c[0];
+   b.onclick=()=>{
+     reply.textContent=c[1];
+     reply.style.display="block";
+     [...choices.children].forEach(x=>x.disabled=true);
+
+     seen++;
+     const pct=Math.min(100,8+seen*10);
+     document.getElementById("bar").style.width=pct+"%";
+     document.getElementById("percent").textContent=String(pct).padStart(2,"0")+"%";
+     document.getElementById("round").textContent=String(seen+1).padStart(2,"0")+" / ??";
+
+     setTimeout(()=>render(c[2]),850);
+   };
+   choices.appendChild(b);
+ });
+
+ if(id==="start"){
+   seen=0;
+   document.getElementById("bar").style.width="8%";
+   document.getElementById("percent").textContent="08%";
+   document.getElementById("round").textContent="01 / ??";
+ }
+}
+render("start");
+</script>
+</body>
+</html>
